@@ -63,11 +63,13 @@ src/
 │   ├── PeopleList.jsx            # Layar caregiver: Manajemen profil & riwayat last seen
 │   ├── PeopleList.css            # Desain kartu profil yang rapi dan mudah dibaca
 │   ├── RegistrationModal.jsx     # Dialog konfirmasi suara / input manual cadangan
-│   └── RegistrationModal.css     # Modal dengan tombol besar dan feedback visual
+│   ├── RegistrationModal.css     # Modal dengan tombol besar dan feedback visual
+│   ├── SplashScreen.jsx          # Layar pemuat awal 3 model face-api.js dari /public/models
+│   └── Icons.jsx                 # Kumpulan ikon SVG aksesibel (termasuk kontrol suara TTS)
 ├── utils/
-│   ├── faceStorage.js            # Abstraksi LocalStorage, serialisasi Float32Array
-│   ├── speechRecognition.js      # Wrapper Web Speech API & regex parser Bahasa Indonesia
-│   └── euclideanDistance.js      # Komputasi matematis vektor jarak Euklides
+│   ├── faceStorage.js            # Abstraksi LocalStorage (arsik_people), throttling & audit kuota
+│   ├── speechRecognition.js      # Wrapper Web Speech API & regex parser Bahasa Indonesia (id-ID)
+│   └── textToSpeech.js           # Umpan balik suara lokal (Web Speech Synthesis & Web Audio API)
 ├── App.jsx                       # Komponen root: Navigasi 2-Tab sederhana
 ├── App.css                       # Layout utama & aturan aksesibilitas global
 ├── index.css                     # Reset CSS & styling dasar
@@ -190,3 +192,13 @@ public/
 | **Area Video** | Proporsional tengah layar ($16:9$), tidak terpotong, bebas dari overlay teks yang tidak perlu. | Mengurangi beban pemrosesan kognitif (*cognitive load*). |
 | **Pesan Status Suara** | Banner mengambang ramah di bawah video: *"Mendengarkan ucapan... (Contoh: 'Ini Budi, anak saya')"* | Memberi kepastian kepada caregiver bahwa sistem sedang aktif mendengarkan. |
 | **Dialog Konfirmasi Hapus**| Tombol konfirmasi besar berwarna merah kontras tinggi dan tombol batal berukuran seimbang. | Menghindari kehilangan data berharga akibat ketidaksengajaan. |
+
+---
+
+## Pembaruan Subsistem Luaran Audio Lokal (Text-to-Speech)
+
+Untuk mendukung pasien demensia dengan penurunan ketajaman penglihatan, ARSIK menambahkan modul `src/utils/textToSpeech.js` yang berjalan 100% di sisi klien:
+
+- **Web Speech Synthesis API (`id-ID`):** Membacakan identitas kerabat yang terdeteksi secara otomatis dengan proteksi *cooldown* 10 detik per identitas agar tidak berulang berlebihan.
+- **Web Audio API:** Menghasilkan nada peringatan lembut 2-ketuk saat wajah belum dikenal terdeteksi tanpa mengagetkan pengguna lansia.
+- **Privasi Lokal (SK-NF03):** Seluruh sintesis suara diproses lokal oleh mesin suara peramban/sistem operasi tanpa mengirim data biometrik ke server eksternal.

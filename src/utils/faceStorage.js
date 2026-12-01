@@ -138,7 +138,18 @@ export const savePerson = (personData) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(people));
     return newPerson;
   } catch (error) {
-    console.error('Gagal menyimpan profil kerabat:', error);
+    if (
+      error &&
+      (error.name === 'QuotaExceededError' ||
+        error.code === 22 ||
+        error.code === 1014)
+    ) {
+      console.error(
+        'Kapasitas localStorage penuh (QuotaExceededError). Hapus beberapa profil kerabat lama terlebih dahulu.'
+      );
+    } else {
+      console.error('Gagal menyimpan profil kerabat:', error);
+    }
     return null;
   }
 };
@@ -168,6 +179,36 @@ export const updateLastSeen = (personId) => {
     }
   } catch (error) {
     console.error('Gagal memperbarui waktu terakhir terlihat:', error);
+  }
+};
+
+/**
+ * Memperbarui nama dan hubungan kekerabatan profil yang sudah tersimpan
+ * tanpa mengubah deskriptor wajah 128-D maupun foto wajahnya
+ */
+export const updatePerson = (personId, { name, relation }) => {
+  try {
+    if (!personId) return null;
+    const targetId = String(personId).trim();
+    const cleanName = String(name || '').trim();
+    const cleanRelation = String(relation || '').trim();
+    if (!cleanName || !cleanRelation) return null;
+
+    const people = getPeople();
+    const index = people.findIndex((p) => String(p.id).trim() === targetId);
+    if (index === -1) return null;
+
+    const updated = {
+      ...people[index],
+      name: cleanName,
+      relation: cleanRelation,
+    };
+    people[index] = updated;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(people));
+    return updated;
+  } catch (error) {
+    console.error('Gagal memperbarui profil kerabat:', error);
+    return null;
   }
 };
 
@@ -255,5 +296,31 @@ export const formatFriendlyTime = (isoString) => {
     });
   } catch {
     return 'Belum tercatat';
+  }
+};
+
+/**
+ * Menghitung estimasi penggunaan kapasitas localStorage untuk kunci arsik_people
+ * Berguna untuk audit integritas dan kapasitas penyimpanan pada pengujian Bab V
+ */
+export const getStorageUsageInfo = () => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || '';
+    const bytes = new Blob([raw]).size;
+    const peopleCount = getPeople().length;
+    return {
+      key: STORAGE_KEY,
+      peopleCount,
+      bytes,
+      kilobytes: Number((bytes / 1024).toFixed(2)),
+    };
+  } catch (error) {
+    console.error('Gagal menghitung ukuran penyimpanan lokal:', error);
+    return {
+      key: STORAGE_KEY,
+      peopleCount: 0,
+      bytes: 0,
+      kilobytes: 0,
+    };
   }
 };
