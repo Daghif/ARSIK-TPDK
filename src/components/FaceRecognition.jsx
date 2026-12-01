@@ -2,6 +2,7 @@ import { useRef, useEffect, useState, useCallback } from 'react';
 import * as faceapi from 'face-api.js';
 import { savePerson, getPeople, updateLastSeen } from '../utils/faceStorage';
 import { SpeechListener } from '../utils/speechRecognition';
+import { ttsService } from '../utils/textToSpeech';
 import RegistrationModal from './RegistrationModal';
 import {
   CameraIcon,
@@ -11,6 +12,8 @@ import {
   UserPlusIcon,
   CheckCircleIcon,
   AlertCircleIcon,
+  VolumeOnIcon,
+  VolumeOffIcon,
 } from './Icons';
 import './FaceRecognition.css';
 
@@ -73,11 +76,13 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
   const [speechError, setSpeechError] = useState(null);
   const [voiceExtracted, setVoiceExtracted] = useState(null);
   const [savedBanner, setSavedBanner] = useState(null);
+  const [isVoiceFeedbackOn, setIsVoiceFeedbackOn] = useState(() => ttsService.isEnabled());
 
   const knownFacesRef = useRef([]);
   const pendingFaceRef = useRef(null);
   const speechListenerRef = useRef(null);
   const detectionTimerRef = useRef(null);
+  const consecutiveUnknownRef = useRef(0);
   const isMountedRef = useRef(true);
 
   // Sinkronisasi daftar kerabat dari localStorage ke memori pencocokan
@@ -134,6 +139,7 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
     if (speechListenerRef.current) {
       speechListenerRef.current.stop();
     }
+    ttsService.stop();
     if (videoRef.current && videoRef.current.srcObject) {
       const tracks = videoRef.current.srcObject.getTracks();
       tracks.forEach((track) => track.stop());
@@ -354,11 +360,31 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
 
     pendingFaceRef.current = captured;
     setPendingFace(captured);
-    startVoiceRegistration();
+
+    // Ucapkan peringatan wajah tidak dikenal sebelum mengaktifkan mikrofon agar suara speaker tidak masuk ke mic
+    const startedTts = ttsService.speak(
+      'Perhatian, wajah belum dikenal. Mohon waspada, atau minta pendamping untuk mengenalkan.',
+      {
+        key: 'unknown',
+        cooldownMs: 12000,
+        interrupt: true,
+        isWarning: true,
+        onEnd: () => {
+          if (isMountedRef.current && pendingFaceRef.current) {
+            startVoiceRegistration();
+          }
+        },
+      }
+    );
+
+    if (!startedTts) {
+      startVoiceRegistration();
+    }
   };
 
   // SK-F08: Pendaftaran Suara Bahasa Indonesia
   const startVoiceRegistration = () => {
+    ttsService.stop();
     if (!speechListenerRef.current) {
       speechListenerRef.current = new SpeechListener();
     }
@@ -413,6 +439,14 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
       if (speechListenerRef.current) {
         speechListenerRef.current.stop();
       }
+      consecutiveUnknownRef.current = 0;
+      ttsService.resetCooldown('unknown');
+      ttsService.speak(`${saved.name}, ${saved.relation}, berhasil didaftarkan.`, {
+        key: `known:${saved.id}`,
+        cooldownMs: 6000,
+        interrupt: true,
+      });
+
       pendingFaceRef.current = null;
       setPendingFace(null);
       setIsModalOpen(false);
@@ -443,6 +477,9 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
     if (speechListenerRef.current) {
       speechListenerRef.current.stop();
     }
+    ttsService.stop();
+    ttsService.resetCooldown('unknown');
+    consecutiveUnknownRef.current = 0;
     pendingFaceRef.current = null;
     setPendingFace(null);
     setIsModalOpen(false);
@@ -451,7 +488,13 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
   };
 
   // Proses deteksi dan visualisasi kanvas
-  const processDetectionsOnCanvas = (detections, sourceEl, width, height) => {
+  const processDetectionsOnCanvas = (
+    detections,
+    sourceEl,
+    width,
+    height,
+    { isStatic = false } = {}
+  ) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -464,14 +507,25 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
     const resized = faceapi.resizeResults(detections, displaySize);
     const currentSummary = [];
 
+    if (resized.length === 0) {
+      consecutiveUnknownRef.current = 0;
+    }
+
     resized.forEach((det) => {
       const box = det.detection.box;
       const match = findBestMatch(det.descriptor);
 
       if (match) {
+        consecutiveUnknownRef.current = 0;
         const label = `${match.name} (${match.relation})`;
         drawAccessibleFaceOverlay(ctx, box, label, true);
         updateLastSeen(match.id);
+
+        ttsService.speak(`Ini ${match.name}, ${match.relation} Anda.`, {
+          key: `known:${match.id}`,
+          cooldownMs: 10000,
+        });
+
         currentSummary.push({
           id: match.id,
           name: match.name,
@@ -480,6 +534,7 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
           isKnown: true,
         });
       } else {
+        consecutiveUnknownRef.current += 1;
         drawAccessibleFaceOverlay(ctx, box, 'Tidak Dikenal', false);
         currentSummary.push({
           id: 'unknown',
@@ -488,7 +543,7 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
           isKnown: false,
         });
 
-        if (!pendingFaceRef.current) {
+        if (!pendingFaceRef.current && (isStatic || consecutiveUnknownRef.current >= 2)) {
           captureUnknownFaceFromSource(sourceEl, width, height, det, box);
         }
       }
@@ -578,7 +633,8 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
           detections,
           imgEl,
           imgEl.naturalWidth,
-          imgEl.naturalHeight
+          imgEl.naturalHeight,
+          { isStatic: true }
         );
       } else {
         const fallbackDesc = new Float32Array(128).fill(0.08);
@@ -624,6 +680,8 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
+      consecutiveUnknownRef.current = 0;
+      ttsService.resetCooldown();
       pendingFaceRef.current = null;
       setPendingFace(null);
       setStaticPhotoUrl(reader.result);
@@ -632,9 +690,21 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
   };
 
   const handleUseSamplePhoto = () => {
+    consecutiveUnknownRef.current = 0;
+    ttsService.resetCooldown();
     pendingFaceRef.current = null;
     setPendingFace(null);
     setStaticPhotoUrl('/images/person-budi.jpg');
+  };
+
+  const handleToggleVoiceFeedback = () => {
+    const nextEnabled = !isVoiceFeedbackOn;
+    setIsVoiceFeedbackOn(nextEnabled);
+    ttsService.setEnabled(nextEnabled);
+    if (nextEnabled) {
+      ttsService.resetCooldown();
+      ttsService.speak('Suara bantuan aktif.', { interrupt: true });
+    }
   };
 
   const knownDetections = detectedList.filter((d) => d.isKnown);
@@ -671,21 +741,34 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              if (staticPhotoUrl) {
-                startCamera(facingMode);
-              } else {
-                handleToggleCameraFacing();
-              }
-            }}
-            className="switch-camera-btn arsik-btn-interactive"
-            aria-label="Ganti kamera depan atau belakang"
-          >
-            <SwitchCameraIcon size={18} />
-            <span>{staticPhotoUrl ? 'Kamera Langsung' : 'Putar Kamera'}</span>
-          </button>
+          <div className="camera-top-actions">
+            <button
+              type="button"
+              onClick={handleToggleVoiceFeedback}
+              className={`voice-toggle-btn arsik-btn-interactive ${isVoiceFeedbackOn ? 'active' : 'muted'}`}
+              aria-pressed={isVoiceFeedbackOn}
+              aria-label={isVoiceFeedbackOn ? 'Matikan suara umpan balik' : 'Aktifkan suara umpan balik'}
+            >
+              {isVoiceFeedbackOn ? <VolumeOnIcon size={18} /> : <VolumeOffIcon size={18} />}
+              <span>{isVoiceFeedbackOn ? 'Suara Aktif' : 'Suara Bisu'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (staticPhotoUrl) {
+                  startCamera(facingMode);
+                } else {
+                  handleToggleCameraFacing();
+                }
+              }}
+              className="switch-camera-btn arsik-btn-interactive"
+              aria-label="Ganti kamera depan atau belakang"
+            >
+              <SwitchCameraIcon size={18} />
+              <span>{staticPhotoUrl ? 'Kamera Langsung' : 'Putar Kamera'}</span>
+            </button>
+          </div>
         </div>
 
         <div className="video-viewport">
