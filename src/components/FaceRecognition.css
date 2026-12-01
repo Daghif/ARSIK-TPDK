@@ -44,10 +44,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 10px;
   padding: 10px 14px;
   background-color: var(--bg-surface);
   border-bottom: var(--border-hairline);
+}
+
+.camera-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .camera-live-indicator {
@@ -71,8 +79,9 @@
   box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
 }
 
+.voice-toggle-btn,
 .switch-camera-btn {
-  min-height: 44px;
+  min-height: 48px;
   padding: 8px 14px;
   border-radius: 12px;
   border: var(--border-hairline-strong);
@@ -84,6 +93,17 @@
   align-items: center;
   gap: 8px;
   box-shadow: var(--shadow-sm);
+}
+
+.voice-toggle-btn.active {
+  background-color: #DCFCE7;
+  border-color: #16A34A;
+  color: #14532D;
+}
+
+.voice-toggle-btn.muted {
+  background-color: #F1F5F9;
+  color: #475569;
 }
 
 .video-viewport {

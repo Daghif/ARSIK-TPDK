@@ -225,6 +225,26 @@
   color: var(--text-secondary);
 }
 
+.person-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.person-edit-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  border: 0.5px solid rgba(30, 58, 138, 0.25);
+  background-color: var(--brand-navy-light);
+  color: var(--brand-navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .person-delete-btn {
   width: 48px;
   height: 48px;
@@ -493,4 +513,143 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Modal Edit Identitas Kerabat */
+.edit-modal-box {
+  max-width: 420px;
+  text-align: left;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.edit-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.edit-modal-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.edit-icon-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background-color: var(--brand-navy-light);
+  color: var(--brand-navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.edit-modal-title {
+  margin-bottom: 0;
+  font-size: 19px;
+}
+
+.edit-close-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: var(--border-hairline);
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.edit-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.edit-label {
+  font-size: 14.5px;
+  font-weight: 850;
+  color: var(--text-primary);
+}
+
+.edit-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: var(--border-hairline-strong);
+  background-color: var(--bg-subtle);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.edit-input:focus {
+  outline: none;
+  background-color: #FFFFFF;
+  border-color: var(--brand-navy);
+  box-shadow: 0 0 0 3px var(--brand-navy-light);
+}
+
+.edit-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.edit-relation-chip {
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: var(--border-hairline-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.edit-relation-chip.selected {
+  background-color: var(--known-green-soft);
+  border-color: #16A34A;
+  color: #14532D;
+}
+
+.edit-error-text {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--unknown-red-dark);
+  background-color: #FEF2F2;
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.edit-btn-save {
+  min-height: 52px;
+  border-radius: 14px;
+  border: none;
+  background-color: var(--brand-navy);
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25);
 }

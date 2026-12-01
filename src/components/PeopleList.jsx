@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   getPeople,
   savePerson,
+  updatePerson,
   deletePerson,
   clearAllPeople,
   formatFriendlyTime,
@@ -10,6 +11,7 @@ import {
 import {
   UsersIcon,
   TrashIcon,
+  EditIcon,
   SearchIcon,
   ClockIcon,
   ShieldCheckIcon,
@@ -19,6 +21,18 @@ import {
   CheckCircleIcon,
 } from './Icons';
 import './PeopleList.css';
+
+const QUICK_RELATIONS = [
+  'Ayah',
+  'Ibu',
+  'Anak',
+  'Cucu',
+  'Suami / Istri',
+  'Menantu',
+  'Saudara',
+  'Teman',
+  'Pendamping',
+];
 
 const SAMPLE_PROFILES = [
   {
@@ -48,6 +62,10 @@ const PeopleList = ({ onUpdate }) => {
   const [people, setPeople] = useState(() => getPeople());
   const [searchQuery, setSearchQuery] = useState('');
   const [confirmState, setConfirmState] = useState(null); // { type: 'single' | 'all', person?: object }
+  const [editingPerson, setEditingPerson] = useState(null);
+  const [editName, setEditName] = useState('');
+  const [editRelation, setEditRelation] = useState('');
+  const [editError, setEditError] = useState('');
   const [feedbackToast, setFeedbackToast] = useState(null);
 
   const loadPeople = () => {
@@ -73,6 +91,46 @@ const PeopleList = ({ onUpdate }) => {
     loadPeople();
     showToast('3 contoh profil kerabat berhasil dimuat.');
     if (onUpdate) onUpdate();
+  };
+
+  // Buka modal edit nama & hubungan kekerabatan
+  const handleOpenEdit = (person) => {
+    setEditingPerson(person);
+    setEditName(person.name || '');
+    setEditRelation(person.relation || '');
+    setEditError('');
+  };
+
+  const handleCloseEdit = () => {
+    setEditingPerson(null);
+    setEditName('');
+    setEditRelation('');
+    setEditError('');
+  };
+
+  const handleSaveEdit = (e) => {
+    e.preventDefault();
+    if (!editingPerson) return;
+
+    const cleanName = editName.trim();
+    const cleanRelation = editRelation.trim();
+    if (!cleanName || !cleanRelation) {
+      setEditError('Nama dan hubungan kekerabatan tidak boleh kosong.');
+      return;
+    }
+
+    const updated = updatePerson(editingPerson.id, {
+      name: cleanName,
+      relation: cleanRelation,
+    });
+    if (updated) {
+      loadPeople();
+      handleCloseEdit();
+      showToast(`Profil "${updated.name}" (${updated.relation}) berhasil diperbarui.`);
+      if (onUpdate) onUpdate();
+    } else {
+      setEditError('Gagal menyimpan perubahan profil. Silakan coba lagi.');
+    }
   };
 
   // Hapus 1 profil kerabat spesifik
@@ -235,16 +293,27 @@ const PeopleList = ({ onUpdate }) => {
                 </div>
               </div>
 
-              {/* Tombol Hapus per Individu */}
-              <button
-                type="button"
-                onClick={() => setConfirmState({ type: 'single', person })}
-                className="person-delete-btn arsik-btn-interactive"
-                aria-label={`Hapus profil ${person.name}`}
-                title={`Hapus profil ${person.name}`}
-              >
-                <TrashIcon size={20} />
-              </button>
+              {/* Tombol Aksi: Edit (Pensil) & Hapus (Tong Sampah) */}
+              <div className="person-card-actions">
+                <button
+                  type="button"
+                  onClick={() => handleOpenEdit(person)}
+                  className="person-edit-btn arsik-btn-interactive"
+                  aria-label={`Edit profil ${person.name}`}
+                  title={`Edit nama & hubungan ${person.name}`}
+                >
+                  <EditIcon size={20} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmState({ type: 'single', person })}
+                  className="person-delete-btn arsik-btn-interactive"
+                  aria-label={`Hapus profil ${person.name}`}
+                  title={`Hapus profil ${person.name}`}
+                >
+                  <TrashIcon size={20} />
+                </button>
+              </div>
             </article>
           ))}
         </div>
@@ -272,6 +341,124 @@ const PeopleList = ({ onUpdate }) => {
           <code>arsik_people</code>) sesuai UU Pelindungan Data Pribadi No. 27 Tahun 2022.
         </p>
       </div>
+
+      {/* Dialog Popup Edit Nama & Hubungan Kekerabatan */}
+      {editingPerson && (
+        <div
+          className="confirm-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-modal-title"
+        >
+          <div className="confirm-modal-box edit-modal-box">
+            <div className="edit-modal-header">
+              <div className="edit-modal-title-group">
+                <div className="edit-icon-badge">
+                  <EditIcon size={22} />
+                </div>
+                <h3 id="edit-modal-title" className="confirm-title edit-modal-title">
+                  Edit Identitas Kerabat
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={handleCloseEdit}
+                className="edit-close-btn arsik-btn-interactive"
+                aria-label="Tutup jendela edit"
+              >
+                <CloseIcon size={22} />
+              </button>
+            </div>
+
+            <div className="confirm-person-preview">
+              {editingPerson.photo ? (
+                <img
+                  src={editingPerson.photo}
+                  alt={editingPerson.name}
+                  className="confirm-preview-thumb"
+                />
+              ) : (
+                <div className="confirm-preview-thumb-fallback">
+                  {editingPerson.name.charAt(0).toUpperCase()}
+                </div>
+              )}
+              <div className="confirm-preview-info">
+                <p className="confirm-preview-name">{editingPerson.name}</p>
+                <p className="confirm-preview-relation">{editingPerson.relation}</p>
+              </div>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="edit-modal-form">
+              <div className="edit-field">
+                <label htmlFor="edit-person-name" className="edit-label">
+                  Nama Kerabat
+                </label>
+                <input
+                  id="edit-person-name"
+                  type="text"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  placeholder="Contoh: Dimas Pratama"
+                  className="edit-input"
+                  autoFocus
+                />
+              </div>
+
+              <div className="edit-field">
+                <label htmlFor="edit-person-relation" className="edit-label">
+                  Hubungan Kekerabatan
+                </label>
+                <input
+                  id="edit-person-relation"
+                  type="text"
+                  value={editRelation}
+                  onChange={(e) => setEditRelation(e.target.value)}
+                  placeholder="Contoh: Cucu, Anak, Saudara, Teman"
+                  className="edit-input"
+                />
+
+                <div className="edit-chips-wrap" aria-label="Pilihan cepat hubungan kekerabatan">
+                  {QUICK_RELATIONS.map((rel) => (
+                    <button
+                      key={rel}
+                      type="button"
+                      onClick={() => setEditRelation(rel)}
+                      className={`edit-relation-chip arsik-btn-interactive ${
+                        editRelation.toLowerCase() === rel.toLowerCase() ? 'selected' : ''
+                      }`}
+                    >
+                      {rel}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {editError && (
+                <p className="edit-error-text" role="alert">
+                  {editError}
+                </p>
+              )}
+
+              <div className="confirm-options-stack">
+                <button
+                  type="submit"
+                  className="edit-btn-save arsik-btn-interactive"
+                >
+                  <CheckCircleIcon size={20} />
+                  <span>Simpan Perubahan</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCloseEdit}
+                  className="confirm-btn-cancel arsik-btn-interactive"
+                >
+                  Batal
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Dialog Konfirmasi Hapus dengan Pilihan: Hapus 1 Profil ATAU Hapus Semua */}
       {confirmState && (
