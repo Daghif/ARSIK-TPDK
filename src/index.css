@@ -1,30 +1,44 @@
 :root {
-  /* Tipografi Ramah Lansia: Lato & Helvetica Neue (Bebas gaya AI / futuristik) */
+  /* Tipografi Editorial Ramah Lansia */
   --font-sans: 'Lato', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
-  /* Palet Warna Permukaan Bersih & Lembut */
-  --bg-page: #EEF2F6;
-  --bg-shell: #F8FAFC;
+  /* Palet Editorial Navy (Ivory, Almond, Mist, Navy, Noir) */
+  --palette-ivory: #F9F8F7;
+  --palette-almond: #EDEAE4;
+  --palette-mist: #ADB8BB;
+  --palette-navy: #153147;
+  --palette-noir: #232A2F;
+
+  /* Permukaan Bersih & Hangat ala XploreBDG */
+  --bg-page: #EDEAE4;
+  --bg-shell: #F9F8F7;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F1F5F9;
+  --bg-subtle: #EDEAE4;
+  --bg-tint: #F4F2EE;
 
-  --text-primary: #0F172A;
-  --text-secondary: #334155;
-  --text-muted: #64748B;
+  --text-primary: #232A2F;
+  --text-secondary: #4B5760;
+  --text-muted: #6C7A84;
 
-  /* Garis Tepi Tipis 0.5px & Bayangan Halus (Hi-Fi Elevation) */
-  --border-hairline: 0.5px solid rgba(15, 23, 42, 0.12);
-  --border-color: rgba(15, 23, 42, 0.12);
-  --border-strong: rgba(15, 23, 42, 0.22);
+  /* Garis Tepi Tegas 1px (Crisp Hairline ala XploreBDG) */
+  --border-hairline: 1px solid rgba(173, 184, 187, 0.7);
+  --border-hairline-strong: 1px solid #ADB8BB;
+  --border-color: #ADB8BB;
+  --border-strong: #8F9FA3;
 
-  --shadow-sm: 0 2px 8px -2px rgba(15, 23, 42, 0.06), 0 1px 3px -1px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 10px 26px -6px rgba(15, 23, 42, 0.09), 0 4px 10px -3px rgba(15, 23, 42, 0.05);
-  --shadow-lg: 0 20px 42px -10px rgba(15, 23, 42, 0.14), 0 8px 18px -6px rgba(15, 23, 42, 0.06);
+  /* Bayangan Minimalis & Solid Offset Shadow khas XploreBDG */
+  --shadow-sm: none;
+  --shadow-md: 0 2px 0 rgba(173, 184, 187, 0.45);
+  --shadow-lg: 0 18px 40px -16px rgba(21, 49, 71, 0.16);
+  --shadow-offset: 4px 4px 0 #ADB8BB;
+  --shadow-offset-sm: 3px 3px 0 #ADB8BB;
+  --shadow-offset-pressed: 1px 1px 0 #ADB8BB;
 
-  /* Warna Identitas & Aksi Utama */
-  --brand-navy: #1E3A8A;
-  --brand-navy-dark: #172554;
-  --brand-navy-light: #DBEAFE;
+  /* Warna Identitas & Aksi Utama (Navy) */
+  --brand-navy: #153147;
+  --brand-navy-dark: #0E2232;
+  --brand-navy-light: #E4ECEF;
+  --brand-navy-border: rgba(21, 49, 71, 0.25);
 
   /* Warna Status Wajah Dikenali (Hijau Kontras Tinggi - SK-F05 & SK-NF05) */
   --known-green-bg: #22C55E;

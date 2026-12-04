@@ -528,6 +528,21 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
     });
 
     setDetectedList(currentSummary);
+
+    // Jika wajah sudah terkonfirmasi dikenali dan tidak ada wajah asing, tutup kartu pending agar tidak menumpuk
+    const hasKnown = currentSummary.some((item) => item.isKnown);
+    const hasUnknown = currentSummary.some((item) => !item.isKnown);
+    if (hasKnown && !hasUnknown && pendingFaceRef.current) {
+      if (speechListenerRef.current) {
+        speechListenerRef.current.stop();
+      }
+      pendingFaceRef.current = null;
+      setPendingFace(null);
+      setIsListening(false);
+      setTranscript('');
+      setVoiceExtracted(null);
+      setSpeechError(null);
+    }
   };
 
   // SK-F03 & SK-NF01: Loop Deteksi Setiap 300 Milidetik
