@@ -1,10 +1,10 @@
-# 🧠 ARSIK (Aplikasi Rekayasa Sistem Identifikasi Kerabat)
+# ARSIK (Aplikasi Rekayasa Sistem Identifikasi Kerabat)
 > **Dementia Patient Assistant** — Asisten Memori Multimedia Berbasis Web untuk Pasien Demensia dan Pendamping (*Caregiver*).  
 > *Tugas Proyek Kelompok (TPdK) II4051 Rekayasa Sistem Multimedia — Program Studi Sistem dan Teknologi Informasi, STEI Institut Teknologi Bandung (2026).*
 
 ---
 
-## 📌 Ringkasan Singkat
+## Ringkasan Singkat
 ARSIK adalah aplikasi web *local-first* yang dirancang khusus untuk membantu penderita demensia mengatasi gejala **prosopagnosia** (ketidakmampuan mengenali wajah keluarga/kerabat). 
 
 Sistem ini memadukan 3 modalitas multimedia secara simultan:
@@ -14,7 +14,7 @@ Sistem ini memadukan 3 modalitas multimedia secara simultan:
 
 ---
 
-## 🎨 Desain Antarmuka Figma (Lo-Fi & Hi-Fi)
+## Desain Antarmuka Figma (Lo-Fi & Hi-Fi)
 
 Desain antarmuka ARSIK dirancang dengan standar aksesibilitas lansia (*elderly-friendly*, WCAG 2.2, touch target $\ge 48\times 48\text{px}$, tanpa animasi berkedip).
 
@@ -28,7 +28,7 @@ Desain antarmuka ARSIK dirancang dengan standar aksesibilitas lansia (*elderly-f
 
 ---
 
-## 📚 Dokumentasi Lengkap Proyek
+## Dokumentasi Lengkap Proyek
 
 Untuk memahami seluruh spesifikasi, rancangan arsitektur, dan panduan AI, silakan baca berkas berikut:
 
@@ -38,7 +38,7 @@ Untuk memahami seluruh spesifikasi, rancangan arsitektur, dan panduan AI, silaka
 
 ---
 
-## 🚀 Memulai Proyek (Quick Start)
+## Memulai Proyek (Quick Start)
 
 ### 1. Prasyarat
 * Node.js versi 18 atau lebih baru.
@@ -71,7 +71,7 @@ Aplikasi mendukung pengujian langsung pada smartphone melalui jaringan Wi-Fi lok
 
 ---
 
-## 🗂️ Struktur Direktori Proyek
+## Struktur Direktori Proyek
 
 ```
 ARSIK-TPDK/
@@ -105,5 +105,5 @@ ARSIK-TPDK/
 
 ---
 
-## 🔒 Privasi Data (100% Local-First)
+## Privasi Data (100% Local-First)
 Sesuai amanat **UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (SK-NF03)**, seluruh data biometrik wajah (vektor 128 dimensi) dan profil kerabat disimpan secara lokal di dalam memori peramban pengguna (`localStorage` kunci `arsik_people`). Aplikasi **tidak pernah mengirimkan foto maupun deskriptor wajah ke server luar mana pun**.
