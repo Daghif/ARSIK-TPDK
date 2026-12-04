@@ -649,3 +649,28 @@
   padding: 10px 16px;
   box-shadow: var(--shadow-offset);
 }
+
+/* Desktop / Laptop Wide Layout untuk Daftar Kerabat */
+@media (min-width: 900px) {
+  .people-screen {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    gap: 18px;
+  }
+
+  .people-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .people-footer-actions {
+    justify-content: flex-end;
+  }
+
+  .btn-clear-all {
+    width: auto;
+    padding: 0 24px;
+  }
+}

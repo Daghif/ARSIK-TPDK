@@ -6,7 +6,6 @@ import {
   CameraIcon,
   UsersIcon,
   HeartPulseIcon,
-  ShieldCheckIcon,
 } from './components/Icons';
 import { getPeople } from './utils/faceStorage';
 import './App.css';
@@ -53,11 +52,6 @@ function App() {
               <p className="header-app-subtitle">Asisten Pengenal Kerabat</p>
             </div>
           </div>
-
-          <div className="header-privacy-pill" title="Data Wajah Tersimpan 100% Lokal di HP Ini">
-            <ShieldCheckIcon size={15} />
-            <span>100% Lokal</span>
-          </div>
         </header>
 
         {/* Area Konten Utama */}
@@ -73,43 +67,45 @@ function App() {
         </main>
 
         {/* Navigasi Bawah 2-Tab Ramah Jempol (Fitts's Law, Hick's Law, & SK-NF06) */}
-        <nav className="arsik-bottom-nav" aria-label="Navigasi Utama">
-          <div
-            className="bottom-nav-indicator"
-            style={{
-              transform:
-                activeTab === 'detection' ? 'translateX(0%)' : 'translateX(100%)',
-            }}
-            aria-hidden="true"
-          />
+        <footer className="arsik-bottom-bar">
+          <nav className="arsik-bottom-nav" aria-label="Navigasi Utama">
+            <div
+              className="bottom-nav-indicator"
+              style={{
+                transform:
+                  activeTab === 'detection' ? 'translateX(0%)' : 'translateX(100%)',
+              }}
+              aria-hidden="true"
+            />
 
-          <button
-            type="button"
-            onClick={() => handleSelectTab('detection')}
-            className={`bottom-nav-tab arsik-btn-interactive ${
-              activeTab === 'detection' ? 'active' : ''
-            }`}
-            aria-current={activeTab === 'detection' ? 'page' : undefined}
-          >
-            <CameraIcon size={22} />
-            <span>Kamera Deteksi</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => handleSelectTab('detection')}
+              className={`bottom-nav-tab arsik-btn-interactive ${
+                activeTab === 'detection' ? 'active' : ''
+              }`}
+              aria-current={activeTab === 'detection' ? 'page' : undefined}
+            >
+              <CameraIcon size={22} />
+              <span>Kamera Deteksi</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => handleSelectTab('people')}
-            className={`bottom-nav-tab arsik-btn-interactive ${
-              activeTab === 'people' ? 'active' : ''
-            }`}
-            aria-current={activeTab === 'people' ? 'page' : undefined}
-          >
-            <UsersIcon size={22} />
-            <span>Daftar Kerabat</span>
-            {peopleCount > 0 && (
-              <span className="nav-count-badge">{peopleCount}</span>
-            )}
-          </button>
-        </nav>
+            <button
+              type="button"
+              onClick={() => handleSelectTab('people')}
+              className={`bottom-nav-tab arsik-btn-interactive ${
+                activeTab === 'people' ? 'active' : ''
+              }`}
+              aria-current={activeTab === 'people' ? 'page' : undefined}
+            >
+              <UsersIcon size={22} />
+              <span>Daftar Kerabat</span>
+              {peopleCount > 0 && (
+                <span className="nav-count-badge">{peopleCount}</span>
+              )}
+            </button>
+          </nav>
+        </footer>
       </div>
     </div>
   );
