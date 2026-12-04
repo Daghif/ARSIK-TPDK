@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import * as faceapi from 'face-api.js';
+import { ensureHumanLoaded } from '../utils/humanService';
 import { HeartPulseIcon, ShieldCheckIcon, CheckCircleIcon } from './Icons';
 import './SplashScreen.css';
 
@@ -14,25 +14,11 @@ const SplashScreen = ({ onReady }) => {
 
     const loadAllModels = async () => {
       try {
-        const MODEL_URL = '/models';
-
-        if (mounted) {
-          setProgress(32);
-          setStepText('Memuat pendeteksi wajah (TinyFaceDetector)...');
-        }
-        await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
-
-        if (mounted) {
-          setProgress(68);
-          setStepText('Memuat pemetaan titik wajah (Landmark 68)...');
-        }
-        await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
-
-        if (mounted) {
-          setProgress(92);
-          setStepText('Menyiapkan pengenal identitas kerabat...');
-        }
-        await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+        await ensureHumanLoaded((pct, msg) => {
+          if (!mounted) return;
+          setProgress(pct);
+          setStepText(msg);
+        });
 
         if (mounted) {
           setProgress(100);
@@ -46,7 +32,7 @@ const SplashScreen = ({ onReady }) => {
           }, 550);
         }
       } catch (err) {
-        console.error('Gagal memuat model AI dari /models:', err);
+        console.error('Gagal memuat model AI dari /human-models:', err);
         if (mounted) {
           setLoadError(
             'Berkas model pengenalan wajah belum lengkap. Anda tetap dapat masuk ke aplikasi.'

@@ -1,5 +1,10 @@
 import { useRef, useEffect, useState, useCallback } from 'react';
-import * as faceapi from 'face-api.js';
+import {
+  ensureHumanLoaded,
+  isHumanReady,
+  detectFacesWithHuman,
+  findBestHumanMatch,
+} from '../utils/humanService';
 import { savePerson, getPeople, updateLastSeen } from '../utils/faceStorage';
 import { SpeechListener } from '../utils/speechRecognition';
 import { ttsService } from '../utils/textToSpeech';
@@ -89,7 +94,7 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
   const reloadKnownFaces = useCallback(() => {
     const people = getPeople();
     knownFacesRef.current = people
-      .filter((p) => Array.isArray(p.descriptor) && p.descriptor.length === 128)
+      .filter((p) => Array.isArray(p.descriptor) && p.descriptor.length > 0)
       .map((p) => ({
         ...p,
         descriptorFloat: new Float32Array(p.descriptor),
@@ -102,24 +107,15 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
     reloadKnownFaces();
 
     const ensureModels = async () => {
-      if (
-        faceapi.nets.tinyFaceDetector.isLoaded &&
-        faceapi.nets.faceLandmark68Net.isLoaded &&
-        faceapi.nets.faceRecognitionNet.isLoaded
-      ) {
+      if (isHumanReady()) {
         setModelsLoaded(true);
         return;
       }
       try {
-        const MODEL_URL = '/models';
-        await Promise.all([
-          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-          faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
-          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
-        ]);
+        await ensureHumanLoaded();
         if (isMountedRef.current) setModelsLoaded(true);
       } catch (err) {
-        console.error('Gagal memuat model face-api.js:', err);
+        console.error('Gagal memuat model @vladmandic/human:', err);
       }
     };
 
@@ -258,26 +254,9 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
     }
   };
 
-  // SK-F04: Pencocokan Euclidean Distance < 0.6
+  // Pencocokan embedding wajah Human (BlazeFace + FaceMesh + FaceRes)
   const findBestMatch = (queryDescriptor) => {
-    const list = knownFacesRef.current;
-    if (!list || list.length === 0) return null;
-
-    let bestPerson = null;
-    let minDistance = 0.6; // Ambang batas SK-F04
-
-    for (const person of list) {
-      const dist = faceapi.euclideanDistance(
-        queryDescriptor,
-        person.descriptorFloat
-      );
-      if (dist < minDistance) {
-        minDistance = dist;
-        bestPerson = person;
-      }
-    }
-
-    return bestPerson ? { ...bestPerson, distance: minDistance } : null;
+    return findBestHumanMatch(queryDescriptor, knownFacesRef.current);
   };
 
   // SK-F05 & SK-NF05: Menggambar kotak pembatas solid & label tebal >= 20px kontras ekstrem
@@ -498,21 +477,20 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const displaySize = { width, height };
-    faceapi.matchDimensions(canvas, displaySize);
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
 
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const resized = faceapi.resizeResults(detections, displaySize);
     const currentSummary = [];
 
-    if (resized.length === 0) {
+    if (detections.length === 0) {
       consecutiveUnknownRef.current = 0;
     }
 
-    resized.forEach((det) => {
-      const box = det.detection.box;
+    detections.forEach((det) => {
+      const box = det.box;
       const match = findBestMatch(det.descriptor);
 
       if (match) {
@@ -568,16 +546,7 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
       video.videoWidth > 0
     ) {
       try {
-        const detections = await faceapi
-          .detectAllFaces(
-            video,
-            new faceapi.TinyFaceDetectorOptions({
-              inputSize: 320,
-              scoreThreshold: 0.5,
-            })
-          )
-          .withFaceLandmarks()
-          .withFaceDescriptors();
+        const detections = await detectFacesWithHuman(video);
 
         if (!isMountedRef.current) return;
 
@@ -615,16 +584,7 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
   const runStaticPhotoDetection = async (imgEl) => {
     if (!imgEl || !imgEl.naturalWidth) return;
     try {
-      const detections = await faceapi
-        .detectAllFaces(
-          imgEl,
-          new faceapi.TinyFaceDetectorOptions({
-            inputSize: 416,
-            scoreThreshold: 0.4,
-          })
-        )
-        .withFaceLandmarks()
-        .withFaceDescriptors();
+      const detections = await detectFacesWithHuman(imgEl);
 
       if (!isMountedRef.current) return;
 
@@ -646,10 +606,8 @@ const FaceRecognition = ({ modelsReady, onPersonAdded }) => {
         };
         const canvas = canvasRef.current;
         if (canvas) {
-          faceapi.matchDimensions(canvas, {
-            width: imgEl.naturalWidth,
-            height: imgEl.naturalHeight,
-          });
+          canvas.width = imgEl.naturalWidth;
+          canvas.height = imgEl.naturalHeight;
           const ctx = canvas.getContext('2d');
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           drawAccessibleFaceOverlay(ctx, box, 'Tidak Dikenal', false);
