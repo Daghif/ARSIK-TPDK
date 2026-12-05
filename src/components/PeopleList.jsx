@@ -337,8 +337,7 @@ const PeopleList = ({ onUpdate }) => {
       <div className="people-privacy-banner">
         <ShieldCheckIcon size={20} className="privacy-banner-icon" />
         <p>
-          Seluruh foto dan vektor pengenal wajah disimpan di penyimpanan lokal peramban HP ini (
-          <code>arsik_people</code>) sesuai UU Pelindungan Data Pribadi No. 27 Tahun 2022.
+          Seluruh foto dan data kerabat tersimpan aman secara lokal hanya di perangkat ini dan tidak pernah dikirim ke internet.
         </p>
       </div>
 
